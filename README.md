@@ -15,3 +15,4 @@ python -m pip install -r requirements.txt
 - [x] 1. Structure, dépendances épinglées et organisation Git.
 - [x] 2. Téléchargement et paires LR/HR à la volée.
 - [x] 3. Baseline et mesures par image.
+- [x] 4. CNN résiduel, entraînement, sauvegarde et reprise.

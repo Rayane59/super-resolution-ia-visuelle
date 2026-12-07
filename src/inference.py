@@ -7,6 +7,7 @@ import torch
 from torch import Tensor, nn
 from torch.nn import functional as F
 
+from .models import build_model
 from .utils import peak_mib, sync
 
 
@@ -21,9 +22,18 @@ class Bicubic(nn.Module):
 
 def load_model(method: str, scale: int, device: torch.device,
                checkpoint: Path | None = None) -> nn.Module:
-    if method != "bicubic":
-        raise ValueError(f"Méthode inconnue : {method}")
-    return Bicubic(scale).to(device).eval()
+    if method == "bicubic":
+        return Bicubic(scale).to(device).eval()
+    path = checkpoint or Path("checkpoints") / f"{method}_x{scale}" / "best.pt"
+    if not path.is_file():
+        raise FileNotFoundError(f"Poids {method} ×{scale} absents : {path}")
+    state = torch.load(path, map_location="cpu", weights_only=True)
+    config = state["config"]
+    if (method, scale) != (config["method"], config["scale"]):
+        raise ValueError(f"Checkpoint incompatible avec {method} ×{scale} : {path}")
+    model = build_model(method, scale, config["width"], config["blocks"])
+    model.load_state_dict(state["model"])
+    return model.to(device).eval()
 
 
 @torch.inference_mode()

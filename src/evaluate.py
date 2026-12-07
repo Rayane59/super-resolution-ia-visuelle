@@ -12,7 +12,7 @@ from .metrics import PerceptualDistance, fidelity
 from .utils import device_for, seed_everything, write_csv
 
 
-METHODS = ("bicubic",)
+METHODS = ("bicubic", "cnn")
 TEST_SETS = ("Set5", "Set14")
 
 
