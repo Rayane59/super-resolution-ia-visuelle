@@ -20,3 +20,4 @@ python -m pip install -r requirements.txt
 - [x] 6. Diffusion conditionnelle et échantillonnage DDIM réglable.
 - [x] 7. Tableaux comparatifs, grilles avec zoom et ablation DDIM.
 - [x] 8. Cartes d’erreur, sélection et catalogue de faux détails.
+- [x] 9. Démo Gradio, téléchargement de poids et guide d’enregistrement.

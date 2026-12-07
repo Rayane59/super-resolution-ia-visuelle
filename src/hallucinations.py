@@ -105,12 +105,14 @@ def save_case(path: Path, sr: torch.Tensor, hr: torch.Tensor, maps: tuple[torch.
     region = (slice(y, y + h), slice(x, x + w))
     fig, axes = plt.subplots(1, 5, figsize=(10, 2.65), layout="constrained")
     for ax, img, label in zip(axes[:2], (hr, sr), ("HR", "SR")):
-        ax.imshow(img[:, region[0], region[1]].permute(1, 2, 0), interpolation="nearest")
+        ax.imshow(img[:, region[0], region[1]].permute(1, 2, 0).numpy(),
+                  interpolation="nearest")
         ax.set_title(label)
     for ax, img, label, cap in zip(axes[2:], maps[:3],
                                    ("Erreur RGB", "Écart de gradient", "Gradient ajouté"),
                                    (0.25, 0.20, 0.20)):
-        plot = ax.imshow(img[region], vmin=0, vmax=cap, cmap="magma", interpolation="nearest")
+        plot = ax.imshow(img[region].numpy(), vmin=0, vmax=cap, cmap="magma",
+                         interpolation="nearest")
         ax.set_title(label)
         fig.colorbar(plot, ax=ax, shrink=0.57, ticks=(0, cap))
     for ax in axes:
@@ -155,7 +157,7 @@ def catalogue(source: Path, out: Path, size: int, limit: int,
             folder.mkdir(parents=True, exist_ok=True)
             for score_map, name, cap in zip(maps[:3], ("erreur_rgb", "ecart_gradient", "gradient_ajoute"),
                                             (0.25, 0.20, 0.20)):
-                plt.imsave(folder / f"{name}.png", score_map, cmap="magma", vmin=0, vmax=cap)
+                plt.imsave(folder / f"{name}.png", score_map.numpy(), cmap="magma", vmin=0, vmax=cap)
             scores = patch_scores(sr, hr, maps, scale, size, perceptual)
             for patch in select_candidates(scores, limit):
                 filename = f"patch_{patch['x']}_{patch['y']}.png"
