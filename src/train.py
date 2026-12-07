@@ -13,6 +13,7 @@ from .datasets import SRDataset, div2k_paths
 from .losses import AlexFeatures, discriminator_loss, generator_adversarial_loss
 from .metrics import fidelity
 from .models import build_model
+from .models.diffusion import DiffusionSR
 from .models.gan import PatchDiscriminator
 from .utils import device_for, peak_mib, seed_everything, sync, write_csv
 
@@ -36,6 +37,7 @@ class Config:
     lr_d: float = 0.0001
     perceptual_weight: float = 0.05
     adversarial_weight: float = 0.001
+    timesteps: int = 1000
 
     def __post_init__(self):
         if self.scale not in (2, 4) or self.patch % self.scale:
@@ -65,10 +67,15 @@ def save_checkpoint(path: Path, state: dict) -> None:
 def validate(model: nn.Module, loader: DataLoader, config: Config, device: torch.device) -> float:
     model.eval()
     total = count = 0
+    generator = torch.Generator(device=device).manual_seed(config.seed)
     for lr, hr, _ in loader:
-        sr = model(lr.to(device, non_blocking=True)).clamp_(0, 1)
-        psnr, _ = fidelity(sr, hr.to(device, non_blocking=True), config.scale)
-        total += psnr.sum().item()
+        lr, hr = lr.to(device, non_blocking=True), hr.to(device, non_blocking=True)
+        if isinstance(model, DiffusionSR):
+            total += model.loss(lr, hr, generator).item() * len(lr)
+        else:
+            sr = model(lr).clamp_(0, 1)
+            psnr, _ = fidelity(sr, hr, config.scale)
+            total += psnr.sum().item()
         count += len(lr)
     return total / count
 
@@ -78,7 +85,9 @@ def train(config: Config, root: Path, out: Path, device: torch.device,
     seed_everything(config.seed)
     is_cuda = device.type == "cuda"
     amp = config.amp and is_cuda
-    model = build_model(config.method, config.scale, config.width, config.blocks).to(device)
+    model = build_model(config.method, config.scale, config.width, config.blocks, config.timesteps).to(device)
+    is_diffusion = isinstance(model, DiffusionSR)
+    metric = "val_noise_mse" if is_diffusion else "val_psnr_y_db"
     optimizer = torch.optim.Adam(model.parameters(), lr=config.lr)
     discriminator = None
     if config.method == "gan":
@@ -103,6 +112,8 @@ def train(config: Config, root: Path, out: Path, device: torch.device,
             optimizer_d.load_state_dict(saved["optimizer_d"])
         scaler.load_state_dict(saved["scaler"])
         history, first_epoch = saved["history"], saved["epoch"] + 1
+        for row in history:
+            row.setdefault("train_d_loss", None)
     elif (out / "last.pt").exists():
         raise FileExistsError(f"{out}/last.pt existe déjà. Utiliser --resume ou un autre dossier.")
     for epoch in range(first_epoch, config.epochs + 1):
@@ -129,8 +140,11 @@ def train(config: Config, root: Path, out: Path, device: torch.device,
             weight = len(lr) / group_samples
             with torch.autocast(device.type, dtype=torch.float16, enabled=amp,
                                 cache_enabled=not adversarial):
-                sr = model(lr)
-                loss = nn.functional.l1_loss(sr, hr)
+                if is_diffusion:
+                    loss = model.loss(lr, hr)
+                else:
+                    sr = model(lr)
+                    loss = nn.functional.l1_loss(sr, hr)
                 if adversarial:
                     d_loss = discriminator_loss(discriminator(hr), discriminator(sr.detach()))
                     discriminator.requires_grad_(False)
@@ -156,13 +170,14 @@ def train(config: Config, root: Path, out: Path, device: torch.device,
         duration = perf_counter() - start
         validation = validate(model, val_data, config, device)
         peak = peak_mib(device)
-        row = {"epoch": epoch, "train_loss": total / count, "val_psnr_y_db": validation,
+        row = {"epoch": epoch, "train_loss": total / count, metric: validation,
                "train_d_loss": total_d / count if adversarial else None,
                "seconds": duration, "peak_vram_mib": peak}
-        eligible = [r["val_psnr_y_db"] for r in history
+        eligible = [r[metric] for r in history
                     if discriminator is None or r["epoch"] > config.warmup_epochs]
         scored = discriminator is None or adversarial
-        improved = scored and (not eligible or validation > max(eligible))
+        improved = scored and (not eligible or
+                               (validation < min(eligible) if is_diffusion else validation > max(eligible)))
         history.append(row)
         state = {"config": asdict(config), "model": model.state_dict(),
                  "optimizer": optimizer.state_dict(), "scaler": scaler.state_dict(),
@@ -176,7 +191,7 @@ def train(config: Config, root: Path, out: Path, device: torch.device,
         save_checkpoint(out / "last.pt", state)
         write_csv(out / "history.csv", history)
         print(f"{config.method} ×{config.scale} {epoch}/{config.epochs} "
-              f"loss={total / count:.5f} val_PSNR_Y={validation:.3f} dB "
+              f"loss={total / count:.5f} {metric}={validation:.4f} "
               f"{duration:.1f} s pic={peak} MiB", flush=True)
     return history
 

@@ -1,5 +1,6 @@
 """Shared model loading and synchronized inference measurements."""
 from collections.abc import Callable
+from functools import partial
 from pathlib import Path
 from time import perf_counter
 
@@ -8,6 +9,7 @@ from torch import Tensor, nn
 from torch.nn import functional as F
 
 from .models import build_model
+from .models.diffusion import DiffusionSR
 from .utils import peak_mib, sync
 
 
@@ -31,9 +33,15 @@ def load_model(method: str, scale: int, device: torch.device,
     config = state["config"]
     if (method, scale) != (config["method"], config["scale"]):
         raise ValueError(f"Checkpoint incompatible avec {method} ×{scale} : {path}")
-    model = build_model(method, scale, config["width"], config["blocks"])
+    model = build_model(method, scale, config["width"], config["blocks"], config.get("timesteps", 1000))
     model.load_state_dict(state["model"])
     return model.to(device).eval()
+
+
+def predictor(model: nn.Module, steps: int, seed: int) -> Callable[[Tensor], Tensor]:
+    if isinstance(model, DiffusionSR):
+        return partial(model, steps=steps, seed=seed)
+    return model
 
 
 @torch.inference_mode()

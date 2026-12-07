@@ -17,3 +17,4 @@ python -m pip install -r requirements.txt
 - [x] 3. Baseline et mesures par image.
 - [x] 4. CNN résiduel, entraînement, sauvegarde et reprise.
 - [x] 5. GAN avec préchauffage L1 et pertes perceptuelle et adversariale.
+- [x] 6. Diffusion conditionnelle et échantillonnage DDIM réglable.
