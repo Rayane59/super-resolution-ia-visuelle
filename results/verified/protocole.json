@@ -1,0 +1,159 @@
+{
+  "device": "cuda",
+  "hardware": "NVIDIA GeForce RTX 2070",
+  "torch": "2.12.0+cu126",
+  "seed": 42,
+  "warmup": 2,
+  "repeats": 3,
+  "datasets": [
+    "Set5",
+    "Set14"
+  ],
+  "lpips": "alex",
+  "checkpoints": {
+    "cnn_x2": {
+      "sha256": "d931e05b8e8e79bab7ee985a49c326ecd25cfe217f57d3bab8af047f1587007a",
+      "selected_epoch": 7,
+      "config": {
+        "method": "cnn",
+        "scale": 2,
+        "patch": 128,
+        "lr": 0.0002,
+        "epochs": 8,
+        "batch": 8,
+        "seed": 42,
+        "width": 48,
+        "blocks": 6,
+        "workers": 2,
+        "repeats": 1,
+        "accum": 2,
+        "amp": true,
+        "warmup_epochs": 0,
+        "lr_d": 0.0001,
+        "perceptual_weight": 0.05,
+        "adversarial_weight": 0.001,
+        "timesteps": 1000
+      }
+    },
+    "gan_x2": {
+      "sha256": "7467a088ff86f7192e66d0192f384a22a07f1a93a97d391e3be851ea13eeb7cc",
+      "selected_epoch": 7,
+      "config": {
+        "method": "gan",
+        "scale": 2,
+        "patch": 128,
+        "lr": 0.0001,
+        "epochs": 8,
+        "batch": 8,
+        "seed": 42,
+        "width": 48,
+        "blocks": 6,
+        "workers": 2,
+        "repeats": 1,
+        "accum": 2,
+        "amp": true,
+        "warmup_epochs": 2,
+        "lr_d": 0.0001,
+        "perceptual_weight": 0.05,
+        "adversarial_weight": 0.001,
+        "timesteps": 1000
+      }
+    },
+    "diffusion_x2": {
+      "sha256": "21c1efb4ac925ee521c21b7edab7af4808c5c67f9bae8337145df6b4a683e086",
+      "selected_epoch": 12,
+      "config": {
+        "method": "diffusion",
+        "scale": 2,
+        "patch": 128,
+        "lr": 0.0002,
+        "epochs": 12,
+        "batch": 4,
+        "seed": 42,
+        "width": 24,
+        "blocks": 2,
+        "workers": 2,
+        "repeats": 1,
+        "accum": 4,
+        "amp": true,
+        "warmup_epochs": 0,
+        "lr_d": 0.0001,
+        "perceptual_weight": 0.05,
+        "adversarial_weight": 0.001,
+        "timesteps": 1000
+      }
+    },
+    "cnn_x4": {
+      "sha256": "56997a5babc91702ffa5c809f644e127fb13d336c9145e54117f44cd41ba5f05",
+      "selected_epoch": 7,
+      "config": {
+        "method": "cnn",
+        "scale": 4,
+        "patch": 128,
+        "lr": 0.0002,
+        "epochs": 8,
+        "batch": 8,
+        "seed": 42,
+        "width": 48,
+        "blocks": 6,
+        "workers": 2,
+        "repeats": 1,
+        "accum": 2,
+        "amp": true,
+        "warmup_epochs": 0,
+        "lr_d": 0.0001,
+        "perceptual_weight": 0.05,
+        "adversarial_weight": 0.001,
+        "timesteps": 1000
+      }
+    },
+    "gan_x4": {
+      "sha256": "f9364a8b9e4c3285e2f2c6df083ed722a6a4be9859e0ff321e645d1a2d4ef86c",
+      "selected_epoch": 8,
+      "config": {
+        "method": "gan",
+        "scale": 4,
+        "patch": 128,
+        "lr": 0.0001,
+        "epochs": 8,
+        "batch": 8,
+        "seed": 42,
+        "width": 48,
+        "blocks": 6,
+        "workers": 2,
+        "repeats": 1,
+        "accum": 2,
+        "amp": true,
+        "warmup_epochs": 2,
+        "lr_d": 0.0001,
+        "perceptual_weight": 0.05,
+        "adversarial_weight": 0.001,
+        "timesteps": 1000
+      }
+    },
+    "diffusion_x4": {
+      "sha256": "60293897cc7e2eb5d740ce68b56b23784d3608e978d97bfe929da5b86e32259a",
+      "selected_epoch": 12,
+      "config": {
+        "method": "diffusion",
+        "scale": 4,
+        "patch": 128,
+        "lr": 0.0002,
+        "epochs": 12,
+        "batch": 4,
+        "seed": 42,
+        "width": 24,
+        "blocks": 2,
+        "workers": 2,
+        "repeats": 1,
+        "accum": 4,
+        "amp": true,
+        "warmup_epochs": 0,
+        "lr_d": 0.0001,
+        "perceptual_weight": 0.05,
+        "adversarial_weight": 0.001,
+        "timesteps": 1000
+      }
+    }
+  }
+}

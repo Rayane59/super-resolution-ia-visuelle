@@ -1,0 +1,7 @@
+experiment,epochs,selected_epoch,peak_vram_mib
+cnn_x2,8,7,64.50732421875
+gan_x2,8,7,104.2763671875
+diffusion_x2,12,12,178.80517578125
+cnn_x4,8,7,24.68017578125
+gan_x4,8,8,72.1201171875
+diffusion_x4,12,12,178.66455078125

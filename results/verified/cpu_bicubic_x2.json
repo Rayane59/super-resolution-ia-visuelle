@@ -1,0 +1,19 @@
+{
+  "method": "bicubic",
+  "scale": 2,
+  "root": "data\\raw",
+  "out": "results\\baseline_cpu",
+  "datasets": [
+    "Set5",
+    "Set14"
+  ],
+  "checkpoint": null,
+  "device": "cpu",
+  "seed": 42,
+  "warmup": 2,
+  "repeats": 3,
+  "steps": 25,
+  "skip_lpips": false,
+  "hardware": "Intel64 Family 6 Model 158 Stepping 10, GenuineIntel",
+  "torch": "2.12.0+cu126"
+}

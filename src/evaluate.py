@@ -78,7 +78,7 @@ def main() -> None:
     (args.out / f"{stem}.json").write_text(json.dumps({
         **vars(args), "device": str(device), "hardware": hardware, "torch": torch.__version__,
     }, default=str, indent=2), encoding="utf-8")
-    print(f"{len(rows)} images → {args.out / (stem + '.csv')}")
+    print(f"{len(rows)} images écrites dans {args.out / (stem + '.csv')}")
 
 
 if __name__ == "__main__":

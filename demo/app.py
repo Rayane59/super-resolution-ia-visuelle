@@ -84,14 +84,15 @@ def create_app(demo: Demo):
         gr.Markdown("# Super-résolution à faible coût\nChargez une petite image et comparez les détails.")
         with gr.Row():
             image = gr.Image(type="pil", sources=["upload"], label="Image basse résolution")
-            result = gr.Image(label="Résultat SR", interactive=False)
+            result = gr.Image(label="Résultat SR", interactive=False, format="png")
         with gr.Row():
             method = gr.Dropdown(list(LABELS), value="Bicubique", label="Méthode")
-            scale = gr.Radio([2, 4], value=2, label="Facteur")
+            scale = gr.Radio([("×2", "2"), ("×4", "4")], value="2", label="Facteur")
             steps = gr.Slider(10, 50, 25, step=1, label="Pas DDIM (diffusion)")
         submit = gr.Button("Agrandir", variant="primary")
         time = gr.Textbox(label="Temps d’inférence", interactive=False)
-        comparison = gr.ImageSlider(label="LR agrandie à gauche, SR à droite", interactive=False)
+        comparison = gr.ImageSlider(label="LR agrandie à gauche, SR à droite",
+                                    interactive=False, format="png")
         gr.Markdown("Les détails générés sont des estimations. Conservez l’image originale.")
         submit.click(run, inputs=[image, method, scale, steps],
                      outputs=[result, comparison, time], api_name="agrandir")

@@ -8,6 +8,6 @@
 
 `python data/download_data.py` prépare les trois jeux. Les archives HR d’ETH occupent environ 4 Go à transférer. Le script extrait uniquement les fichiers sélectionnés, supprime les archives après extraction par défaut et enregistre les noms et la graine sous `data/raw/div2k_split.json`. Chaque image est ouverte à la demande. Le split effectif est celui du manifeste, même si le disque contient d’anciennes sélections.
 
-Les patches HR de 128 ou 192 pixels subissent une symétrie ou une rotation en entraînement. La réduction utilise le bicubique antialiasé de Pillow. En validation, un patch central par image permet un suivi déterministe. En test, le rognage à droite et en bas rend les dimensions divisibles par le facteur. Les tests HR proviennent de l’arborescence ×2 du miroir et les LR sont recréées pour chaque facteur.
+L’entraînement applique aléatoirement des symétries et des rotations aux patches HR de 128 ou 192 pixels. La réduction utilise le bicubique antialiasé de Pillow. En validation, un patch central par image permet un suivi déterministe. En test, le rognage à droite et en bas rend les dimensions divisibles par le facteur. Les tests HR proviennent de l’arborescence ×2 du miroir et les LR sont recréées pour chaque facteur.
 
 Les bancs de test sont petits et la dégradation est synthétique. La méthode de réduction peut différer de celle employée par des benchmarks MATLAB publiés.
