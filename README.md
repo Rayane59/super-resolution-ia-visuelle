@@ -1,0 +1,15 @@
+# Super-résolution à faible coût
+
+Projet d’IA générative visuelle, EMSI 5e année Data & IA. Comparaison à ×2 et ×4 du bicubique, d’un CNN, d’un GAN et d’une diffusion légère. L’évaluation couvre la fidélité, la qualité perceptuelle, le coût et les faux détails.
+
+## Installation
+
+Python 3.11 ou 3.12. Installer la variante PyTorch adaptée à la machine avant les autres dépendances.
+
+```sh
+python -m pip install -r requirements.txt
+```
+
+## État d’avancement
+
+- [x] 1. Structure, dépendances épinglées et organisation Git.

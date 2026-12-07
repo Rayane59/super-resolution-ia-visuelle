@@ -1,0 +1,15 @@
+name: Tâche du projet
+description: Définir une tâche, son responsable et sa vérification.
+body:
+  - type: textarea
+    id: livrable
+    attributes:
+      label: Livrable et critère de réussite
+    validations:
+      required: true
+  - type: textarea
+    id: verification
+    attributes:
+      label: Commande de vérification ou exécution GPU
+    validations:
+      required: true
