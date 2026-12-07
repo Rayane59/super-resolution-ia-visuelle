@@ -50,6 +50,8 @@ class SRDataset(Dataset):
         return len(self.paths) * self.repeats
 
     def __getitem__(self, index: int) -> tuple[Tensor, Tensor, str]:
+        if not -len(self) <= index < len(self):
+            raise IndexError(index)
         path = self.paths[index % len(self.paths)]
         with Image.open(path) as source:
             width, height = source.size
