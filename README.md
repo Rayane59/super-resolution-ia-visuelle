@@ -16,3 +16,4 @@ python -m pip install -r requirements.txt
 - [x] 2. Téléchargement et paires LR/HR à la volée.
 - [x] 3. Baseline et mesures par image.
 - [x] 4. CNN résiduel, entraînement, sauvegarde et reprise.
+- [x] 5. GAN avec préchauffage L1 et pertes perceptuelle et adversariale.

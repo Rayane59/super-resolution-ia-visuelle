@@ -10,8 +10,10 @@ from torch.utils.data import DataLoader
 import yaml
 
 from .datasets import SRDataset, div2k_paths
+from .losses import AlexFeatures, discriminator_loss, generator_adversarial_loss
 from .metrics import fidelity
 from .models import build_model
+from .models.gan import PatchDiscriminator
 from .utils import device_for, peak_mib, seed_everything, sync, write_csv
 
 
@@ -30,6 +32,10 @@ class Config:
     repeats: int = 1
     accum: int = 1
     amp: bool = True
+    warmup_epochs: int = 0
+    lr_d: float = 0.0001
+    perceptual_weight: float = 0.05
+    adversarial_weight: float = 0.001
 
     def __post_init__(self):
         if self.scale not in (2, 4) or self.patch % self.scale:
@@ -37,6 +43,9 @@ class Config:
         if min(self.patch, self.batch, self.epochs, self.width, self.blocks,
                self.repeats, self.accum) < 1 or self.lr <= 0 or self.workers < 0:
             raise ValueError("Vérifier les valeurs numériques de la configuration.")
+        if self.warmup_epochs < 0 or self.lr_d <= 0 or min(
+                self.perceptual_weight, self.adversarial_weight) < 0:
+            raise ValueError("Vérifier le préchauffage et les coefficients du GAN.")
 
 
 def make_loader(root: Path, config: Config, training: bool, device: torch.device) -> DataLoader:
@@ -71,6 +80,11 @@ def train(config: Config, root: Path, out: Path, device: torch.device,
     amp = config.amp and is_cuda
     model = build_model(config.method, config.scale, config.width, config.blocks).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=config.lr)
+    discriminator = None
+    if config.method == "gan":
+        discriminator = PatchDiscriminator().to(device)
+        optimizer_d = torch.optim.Adam(discriminator.parameters(), lr=config.lr_d, betas=(0.9, 0.99))
+    features = None
     scaler = torch.amp.GradScaler("cuda", enabled=amp)
     train_data = make_loader(root, config, True, device)
     val_data = make_loader(root, config, False, device)
@@ -84,6 +98,9 @@ def train(config: Config, root: Path, out: Path, device: torch.device,
             raise ValueError("La configuration de reprise doit correspondre au checkpoint.")
         model.load_state_dict(saved["model"])
         optimizer.load_state_dict(saved["optimizer"])
+        if discriminator is not None:
+            discriminator.load_state_dict(saved["discriminator"])
+            optimizer_d.load_state_dict(saved["optimizer_d"])
         scaler.load_state_dict(saved["scaler"])
         history, first_epoch = saved["history"], saved["epoch"] + 1
     elif (out / "last.pt").exists():
@@ -92,21 +109,44 @@ def train(config: Config, root: Path, out: Path, device: torch.device,
         seed_everything(config.seed + epoch)
         model.train()
         optimizer.zero_grad(set_to_none=True)
+        adversarial = discriminator is not None and epoch > config.warmup_epochs
+        if adversarial:
+            discriminator.train()
+            optimizer_d.zero_grad(set_to_none=True)
+            if features is None and config.perceptual_weight:
+                features = AlexFeatures().to(device).eval()
         sync(device)
         if is_cuda:
             torch.cuda.reset_peak_memory_stats(device)
         start = perf_counter()
-        total = count = 0
+        total = total_d = count = 0
         batches = len(train_data)
         for index, (lr, hr, _) in enumerate(train_data):
             lr, hr = lr.to(device, non_blocking=True), hr.to(device, non_blocking=True)
             if index % config.accum == 0:
                 group_samples = min(config.accum * config.batch,
                                     len(train_data.dataset) - index * config.batch)
-            with torch.autocast(device.type, dtype=torch.float16, enabled=amp):
-                loss = nn.functional.l1_loss(model(lr), hr)
-            scaler.scale(loss * (len(lr) / group_samples)).backward()
+            weight = len(lr) / group_samples
+            with torch.autocast(device.type, dtype=torch.float16, enabled=amp,
+                                cache_enabled=not adversarial):
+                sr = model(lr)
+                loss = nn.functional.l1_loss(sr, hr)
+                if adversarial:
+                    d_loss = discriminator_loss(discriminator(hr), discriminator(sr.detach()))
+                    discriminator.requires_grad_(False)
+                    adv_loss = generator_adversarial_loss(discriminator(sr))
+                    discriminator.requires_grad_(True)
+                    loss = loss + config.adversarial_weight * adv_loss
+                    if features is not None:
+                        loss = loss + config.perceptual_weight * features(sr.clamp(0, 1), hr)
+            if adversarial:
+                scaler.scale(d_loss * weight).backward()
+                total_d += d_loss.detach().item() * len(lr)
+            scaler.scale(loss * weight).backward()
             if (index + 1) % config.accum == 0 or index + 1 == batches:
+                if adversarial:
+                    scaler.step(optimizer_d)
+                    optimizer_d.zero_grad(set_to_none=True)
                 scaler.step(optimizer)
                 scaler.update()
                 optimizer.zero_grad(set_to_none=True)
@@ -117,12 +157,20 @@ def train(config: Config, root: Path, out: Path, device: torch.device,
         validation = validate(model, val_data, config, device)
         peak = peak_mib(device)
         row = {"epoch": epoch, "train_loss": total / count, "val_psnr_y_db": validation,
+               "train_d_loss": total_d / count if adversarial else None,
                "seconds": duration, "peak_vram_mib": peak}
-        improved = not history or validation > max(r["val_psnr_y_db"] for r in history)
+        eligible = [r["val_psnr_y_db"] for r in history
+                    if discriminator is None or r["epoch"] > config.warmup_epochs]
+        scored = discriminator is None or adversarial
+        improved = scored and (not eligible or validation > max(eligible))
         history.append(row)
         state = {"config": asdict(config), "model": model.state_dict(),
                  "optimizer": optimizer.state_dict(), "scaler": scaler.state_dict(),
                  "history": history, "epoch": epoch}
+        if discriminator is not None:
+            state.update(discriminator=discriminator.state_dict(), optimizer_d=optimizer_d.state_dict())
+            if epoch == config.warmup_epochs:
+                save_checkpoint(out / "warmup.pt", state)
         if improved:
             save_checkpoint(out / "best.pt", state)
         save_checkpoint(out / "last.pt", state)

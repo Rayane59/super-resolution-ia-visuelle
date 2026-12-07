@@ -1,0 +1,17 @@
+method: gan
+scale: 4
+patch: 128
+lr: 0.0001
+epochs: 8
+batch: 8
+seed: 42
+width: 48
+blocks: 6
+workers: 2
+repeats: 1
+accum: 2
+amp: true
+warmup_epochs: 2
+lr_d: 0.0001
+perceptual_weight: 0.05
+adversarial_weight: 0.001
