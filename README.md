@@ -13,3 +13,4 @@ python -m pip install -r requirements.txt
 ## État d’avancement
 
 - [x] 1. Structure, dépendances épinglées et organisation Git.
+- [x] 2. Téléchargement et paires LR/HR à la volée.
