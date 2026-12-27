@@ -10,10 +10,19 @@ Le bicubique fonctionne dès l’installation. Pour les méthodes apprises, plac
 
 Le lien est configuré côté serveur. Le premier usage télécharge le poids et vérifie sa compatibilité avec la méthode et le facteur. Le temps affiché couvre le calcul SR et la synchronisation GPU, à l’exclusion du chargement des poids et de l’encodage PNG.
 
+## Appliquer un modèle
+
+1. Déposez votre petite image à gauche ou cliquez sur **Charger le papillon**. Si vous avez seulement la photographie HD, déposez-la à droite pour créer automatiquement une petite image.
+2. Sélectionnez le facteur ×2 ou ×4 et cliquez sur **Appliquer**. L’image reconstruite apparaît à côté du curseur **Avant / après**. Le titre indique le modèle utilisé, les dimensions et le temps d’une inférence.
+3. Cliquez sur **CNN résiduel**, **GAN**, **Diffusion** ou **Bicubique** pour actualiser automatiquement le résultat avec la même entrée. Si vous modifiez le facteur ou le nombre de pas, cliquez de nouveau sur **Appliquer**.
+4. Déplacez le curseur pour examiner les contours. Le côté gauche affiche les pixels d’entrée agrandis au plus proche voisin. Le côté droit présente la reconstruction. Vous pouvez télécharger le PNG du résultat ou l’afficher en plein écran.
+
+Le bouton **Appliquer** reprend la fonction « Agrandir » du guide initial. L’API `/agrandir` accepte toujours l’image, le modèle, le facteur et les pas DDIM. Le cinquième argument, facultatif, permet de fournir un original seul.
+
 ## Comparer les quatre méthodes
 
 1. Cliquez sur **Charger le papillon** si Set5 est installé. Le bouton remplit les deux images à partir du même original. Vous pouvez aussi déposer une image personnelle de 256 pixels de côté maximum dans la zone de gauche.
-2. Choisissez ×2 ou ×4 et le nombre de pas DDIM. Seule la diffusion utilise ce dernier réglage. La liste « Méthode unique » concerne uniquement le bouton **Agrandir**.
+2. Choisissez ×2 ou ×4 et le nombre de pas DDIM. Seule la diffusion utilise ce dernier réglage. Le modèle sélectionné dans le panneau sert à l’aperçu individuel.
 3. Cliquez sur **Comparer les 4 méthodes**. Chaque image possède des commandes de plein écran et de téléchargement. Le tableau sous les images met en gras la meilleure valeur de chaque colonne. La flèche indique si une valeur haute ou basse est préférable.
 
 ### Comment obtenir les scores du rapport
