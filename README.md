@@ -5,10 +5,11 @@ Projet d’IA générative visuelle, EMSI 5e année Data & IA. Le dépôt compar
 ## Dossier de soutenance
 
 - Rapport académique de 8 pages en [PDF](report/dossier/Rapport.pdf) et [Word](report/dossier/Rapport.docx).
-- Guide débutant de 7 pages en [PDF](report/dossier/Guide_debutant.pdf) et [Word](report/dossier/Guide_debutant.docx).
+- Guide débutant illustré de 9 pages en [PDF](report/dossier/Guide_debutant.pdf) et [Word](report/dossier/Guide_debutant.docx).
+- [Plan de soutenance de 10 minutes](report/soutenance_plan.md) et [captures de l’application](report/dossier/captures/).
 - [Image de démonstration de 64 × 64 pixels](report/dossier/Papillon_64.png) issue de Set5. Dans Gradio, choisissez ×4 pour obtenir une sortie de 256 × 256 pixels.
 
-Pour tester l’application, lancez `python -m demo.app` et ouvrez [Gradio en local](http://127.0.0.1:7860/). Avec Set5 installé, cliquez sur **Charger le papillon** puis **Comparer les 4 méthodes**. Les images, les scores et les temps apparaissent ensemble. Le [guide de la comparaison](demo/README.md#comparer-les-quatre-méthodes) explique aussi le fonctionnement sans image de référence.
+Pour tester l’application, lancez `python -m demo.app` et ouvrez [Gradio en local](http://127.0.0.1:7860/). Avec Set5 installé, cliquez sur **Charger le papillon**, choisissez ×4 puis **Appliquer**. Sélectionnez **GAN** pour actualiser l’aperçu. Utilisez ensuite **Comparer les 4 méthodes** pour afficher ensemble les images, les scores et les temps. Le [guide de la comparaison](demo/README.md#comparer-les-quatre-méthodes) explique aussi le fonctionnement sans image de référence.
 
 ## Installation
 

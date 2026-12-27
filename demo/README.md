@@ -17,7 +17,7 @@ Le lien est configuré côté serveur. Le premier usage télécharge le poids et
 3. Cliquez sur **CNN résiduel**, **GAN**, **Diffusion** ou **Bicubique** pour actualiser automatiquement le résultat avec la même entrée. Si vous modifiez le facteur ou le nombre de pas, cliquez de nouveau sur **Appliquer**.
 4. Déplacez le curseur pour examiner les contours. Le côté gauche affiche les pixels d’entrée agrandis au plus proche voisin. Le côté droit présente la reconstruction. Vous pouvez télécharger le PNG du résultat ou l’afficher en plein écran.
 
-Le bouton **Appliquer** reprend la fonction « Agrandir » du guide initial. L’API `/agrandir` accepte toujours l’image, le modèle, le facteur et les pas DDIM. Le cinquième argument, facultatif, permet de fournir un original seul.
+Les pages 2 et 3 du [guide illustré](../report/dossier/Guide_debutant.pdf) montrent les [réglages](../report/dossier/captures/01_sources.jpg) et le [curseur avant/après](../report/dossier/captures/02_gan.jpg). L’API `/agrandir` accepte l’image, le modèle, le facteur et les pas DDIM. Le cinquième argument, facultatif, permet de fournir un original seul.
 
 ## Comparer les quatre méthodes
 
