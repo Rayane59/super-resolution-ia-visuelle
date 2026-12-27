@@ -8,6 +8,8 @@ Projet d’IA générative visuelle, EMSI 5e année Data & IA. Le dépôt compar
 - Guide débutant de 7 pages en [PDF](report/dossier/Guide_debutant.pdf) et [Word](report/dossier/Guide_debutant.docx).
 - [Image de démonstration de 64 × 64 pixels](report/dossier/Papillon_64.png) issue de Set5. Dans Gradio, choisissez ×4 pour obtenir une sortie de 256 × 256 pixels.
 
+Pour tester l’application, lancez `python -m demo.app` et ouvrez [Gradio en local](http://127.0.0.1:7860/). Avec Set5 installé, cliquez sur **Charger le papillon** puis **Comparer les 4 méthodes**. Les images, les scores et les temps apparaissent ensemble. Le [guide de la comparaison](demo/README.md#comparer-les-quatre-méthodes) explique aussi le fonctionnement sans image de référence.
+
 ## Installation
 
 Depuis un clone du dépôt, utiliser Python 3.11 ou 3.12 dans un environnement virtuel. Pour NVIDIA, installer la paire de roues CUDA 12.6 avant les autres dépendances.

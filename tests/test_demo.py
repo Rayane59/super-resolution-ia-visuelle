@@ -23,3 +23,5 @@ def test_gradio_defines_comparison_and_generation_endpoint(tmp_path, monkeypatch
     app = create_app(Demo(tmp_path, torch.device("cpu"), {}))
     assert any(c["type"] == "imageslider" for c in app.config["components"])
     assert any(d["api_name"] == "agrandir" for d in app.config["dependencies"])
+    endpoint = next(d for d in app.config["dependencies"] if d["api_name"] == "comparer")
+    assert len(endpoint["outputs"]) == 5
