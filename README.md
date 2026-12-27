@@ -2,6 +2,12 @@
 
 Projet d’IA générative visuelle, EMSI 5e année Data & IA. Le dépôt compare le bicubique, un CNN résiduel, un GAN et une diffusion conditionnelle aux facteurs ×2 et ×4. Il mesure la fidélité, la qualité perceptuelle, la latence et la mémoire, puis extrait des zones où une sortie invente ou efface des structures.
 
+## Dossier de soutenance
+
+- Rapport académique de 8 pages en [PDF](report/dossier/Rapport.pdf) et [Word](report/dossier/Rapport.docx).
+- Guide débutant de 7 pages en [PDF](report/dossier/Guide_debutant.pdf) et [Word](report/dossier/Guide_debutant.docx).
+- [Image de démonstration de 64 × 64 pixels](report/dossier/Papillon_64.png) issue de Set5. Dans Gradio, choisissez ×4 pour obtenir une sortie de 256 × 256 pixels.
+
 ## Installation
 
 Depuis un clone du dépôt, utiliser Python 3.11 ou 3.12 dans un environnement virtuel. Pour NVIDIA, installer la paire de roues CUDA 12.6 avant les autres dépendances.
