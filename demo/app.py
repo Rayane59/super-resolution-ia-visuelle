@@ -108,6 +108,10 @@ def main() -> None:
     parser.add_argument("--port", type=int, default=7860)
     args = parser.parse_args()
     os.environ.setdefault("GRADIO_ANALYTICS_ENABLED", "False")
+    if os.name == "nt":
+        # Éviter le plantage natif de PyArrow pendant le suivi des requêtes Gradio.
+        import pandas as pd
+        pd.options.mode.string_storage = "python"
     torch.set_num_threads(min(4, torch.get_num_threads()))
     sources = json.loads(args.weight_urls.read_text(encoding="utf-8")) if args.weight_urls else {}
     app = create_app(Demo(args.checkpoints, device_for(args.device), sources))
