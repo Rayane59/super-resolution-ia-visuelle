@@ -16,6 +16,8 @@
 #sr-header span {font-weight:700; color:var(--sr-accent); letter-spacing:.06em; font-size:13px}
 #compare {background:#00765e; color:#fff; border-color:#00765e; font-size:16px; min-height:52px}
 #compare:hover {background:#005e4a}
+#all-results:not(:has(.scores)), #single-results:not(:has(#single-time p)) {display:none !important}
+#single-time p::before {content:"Temps d’inférence · "; font-weight:600}
 #variants {display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px}
 #variants > * {min-width:0 !important}
 #variants img, #sources img {object-fit:contain !important}

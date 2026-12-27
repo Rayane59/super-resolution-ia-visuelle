@@ -100,9 +100,6 @@ def create_app(demo: Demo):
                 return sample(int(scale))[0]
         return gr.skip()
 
-    def show(view=""):
-        return gr.update(visible=view == "single"), gr.update(visible=view == "all")
-
     with gr.Blocks(title="Super-résolution à faible coût") as app:
         gr.HTML('<header id="sr-header"><div><h1>Super-résolution à faible coût</h1>'
                 '<p>Agrandissez une image et comparez les détails reconstruits par quatre méthodes.</p>'
@@ -132,37 +129,36 @@ def create_app(demo: Demo):
             "**Pour comparer**, utilisez une entrée de 256 px de côté maximum. "
             "Ajoutez son original HD aligné pour obtenir les scores, ou déposez uniquement "
             "l’original pour créer l’entrée automatiquement.", elem_id="sr-help")
-        with gr.Column(visible=False, elem_id="all-results") as multi:
+        with gr.Column(elem_id="all-results"):
             with gr.Row(elem_id="variants"):
                 outputs = [gr.Image(label=label, interactive=False, format="png", height=236,
                                     min_width=140, buttons=["download", "fullscreen"]) for label in LABELS]
             scores = gr.HTML()
-        with gr.Column(visible=False) as single:
+        with gr.Column(elem_id="single-results"):
             with gr.Row():
                 result = gr.Image(label="Résultat SR", interactive=False, format="png", height=320)
                 comparison = gr.ImageSlider(label="Entrée agrandie à gauche, résultat à droite",
                                             interactive=False, format="png", height=320)
-            time = gr.Textbox(label="Temps d’inférence", interactive=False)
+            time = gr.Markdown(elem_id="single-time")
         gr.Markdown("Les détails générés sont des estimations. Conservez l’image originale.",
                     elem_id="sr-note")
 
         private = dict(api_visibility="private", show_progress="hidden")
         shared = dict(concurrency_id="inference", concurrency_limit=1)
-        views = [single, multi]
-        example.click(load_example, scale, [image, reference], **private)
-        reset.click(lambda: (None, None), outputs=[image, reference], **private)
+        example.click(load_example, scale, [image, reference], **private, **shared)
+        reset.click(lambda: (None, None), outputs=[image, reference], **private, **shared)
         scale.input(adjust_example, [image, reference, scale], image, **private)
-        gr.on([image.change, reference.change, scale.change, steps.change],
-              lambda: show(), outputs=views, **private, **shared)
-        method.change(lambda: gr.update(visible=False), outputs=single, **private)
+        # Derive visibility from the actual output, without a second rendering request.
+        gr.on([image.upload, image.clear, reference.upload, reference.clear, scale.input,
+               steps.input, example.click, reset.click, all_button.click, submit.click],
+              lambda: ("", ""), outputs=[time, scores], queue=False, **private)
+        method.input(lambda: "", outputs=time, queue=False, **private)
         submit.click(run, inputs=[image, method, scale, steps],
                      outputs=[result, comparison, time], api_name="agrandir",
-                     show_progress_on=help_text, **shared).success(
-                         lambda: show("single"), outputs=views, **private)
+                     show_progress_on=help_text, **shared)
         all_button.click(run_all, inputs=[image, reference, scale, steps],
                          outputs=[*outputs, scores], api_name="comparer",
-                         show_progress_on=help_text, **shared).success(
-                             lambda: show("all"), outputs=views, scroll_to_output=True, **private)
+                         show_progress_on=help_text, **shared)
     return app.queue(default_concurrency_limit=1)
 
 
